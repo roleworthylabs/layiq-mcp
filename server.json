@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.roleworthylabs/layiq-jobs",
   "title": "LAYIQ Jobs",
-  "description": "Find public job listings and explore roles from LAYIQ. Read-only; no account or login needed.",
-  "version": "1.0.0",
+  "description": "Search public jobs, check a posting, find related titles, check a resume. Read-only, no login.",
+  "version": "1.1.0",
   "websiteUrl": "https://www.layiq.co",
   "repository": {
     "url": "https://github.com/roleworthylabs/layiq-mcp",

@@ -1,6 +1,6 @@
-# LAYIQ Jobs
+# LAYIQ Jobs: Job Search for AI Assistants
 
-Find public job listings and explore roles from LAYIQ, from inside your AI assistant.
+Search open jobs, check whether a posting is still open, find related job titles and check a resume, from inside ChatGPT, Claude, Muse, Grok, Cursor or any assistant that takes a remote MCP server.
 
 LAYIQ Jobs is a public, read-only [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server hosted at:
 
@@ -16,42 +16,91 @@ LAYIQ is a candidate-first job search workspace that helps job seekers find, sco
 
 This repository contains documentation and client configuration only. LAYIQ Jobs is provided by Roleworthy Labs Inc.
 
+## What You Can Ask
+
+- "Find remote software engineer jobs that list at least $120,000 a year. Show the pay and location for each."
+- "Find data analyst jobs within 25 miles of Chicago, Illinois. Leave out remote jobs."
+- "Find producer jobs at video game companies, remote or near Los Angeles."
+- "Is this job still open? Here is the link."
+- "I'm a data analyst. What other job titles are connected to mine?"
+- "Check my resume for ATS problems, then compare it with this job."
+
 ## Tools
 
-The server exposes two tools. Both only read public job postings.
+The server has six tools, and all of them are read-only.
 
-### `search_jobs`
-
-Searches existing public LAYIQ job results and returns a ranked page of listings (up to 20) with LAYIQ job links and an opaque cursor for the next page.
-
-| Input | Type | Notes |
-| --- | --- | --- |
-| `query` | string, required | Job title or title keywords. |
-| `location` | string | City or region for `near` and `near_remote` searches. `remote` and `anywhere` have no location restriction. |
-| `market` | string | One of `anywhere`, `near_remote`, `near`, `remote`. |
-| `radiusMiles` | string | One of `"0"`, `"25"`, `"50"`, `"100"`, `"200"`. |
-| `minimumCompensation` | string | Minimum annual compensation, such as `"120k"`. Unknown pay cannot establish that a listing meets the minimum. |
-| `cursor` | string | Opaque cursor returned by a previous identical search. Clear it when you change any filter; never make one up. |
-
-Choosing `remote` or `anywhere` together with a non-empty `location` is rejected, because those modes cannot enforce that location. The assistant should ask before changing the boundary you asked for.
-
-### `get_job_details`
-
-Reads one public job posting.
-
-| Input | Type | Notes |
-| --- | --- | --- |
-| `canonicalId` | integer, required | The canonical job ID returned by `search_jobs`. A positive integer. |
+| Tool | What it does |
+| --- | --- |
+| `search_jobs` | Finds open jobs by title or company, place, remote work and pay. |
+| `search_gaming_jobs` | Finds open jobs of any kind at video game companies. |
+| `get_job_details` | Reads one job posting returned by a search. |
+| `check_job_posting` | Checks whether a posting is still listed by the employer, and what else can be seen about it. |
+| `find_related_job_titles` | Finds other titles for the same work, and jobs connected to it. |
+| `check_resume` | Checks how readable a resume's words are to applicant tracking systems (ATS), and compares it with a job. |
 
 The tool descriptions and input schemas advertised by the server are authoritative for required fields, defaults and bounds.
 
-## What it does not do
+### `search_jobs`
 
-- It does not read a LAYIQ profile, resume, saved jobs, application history, account email or billing.
+Returns up to 20 listings with LAYIQ job links and a cursor for the next page.
+
+| Input | Type | Notes |
+| --- | --- | --- |
+| `query` | string, required | Job title or company name. Every word must match, so put places, pay and remote work in their own fields. |
+| `location` | string | A city with its state, such as `Austin, TX`, or a US ZIP code. A state or country on its own is not supported. |
+| `market` | string | One of `anywhere`, `near_remote`, `near`, `remote`. The default is `near` with a location and `anywhere` without one. |
+| `radiusMiles` | string | One of `"0"`, `"25"`, `"50"`, `"100"`, `"200"`. The default is 50. |
+| `minimumCompensation` | string | Annual pay preference, such as `"120k"`. Lower or unknown pay can still appear. |
+| `cursor` | string | The cursor from the previous page, copied whole, with the same filters. Leave it out for a new search. |
+
+Choosing `remote` or `anywhere` together with a `location` is rejected, because those modes cannot enforce that location. The assistant should ask before changing the boundary you asked for.
+
+### `search_gaming_jobs`
+
+Searches the game developers, publishers and platforms on LAYIQ's [Gaming Companies](https://www.layiq.co/companies/lists/gaming) list, so it also finds jobs whose titles never mention games. It takes the same filters as `search_jobs`, with an optional `title` in place of `query`. Leave out the title to see every open job at those companies.
+
+### `get_job_details`
+
+| Input | Type | Notes |
+| --- | --- | --- |
+| `canonicalId` | integer, required | The job ID returned by `search_jobs` or `search_gaming_jobs`. |
+
+### `check_job_posting`
+
+| Input | Type | Notes |
+| --- | --- | --- |
+| `url` | string | The posting's own link. |
+| `company` and `title` | strings | Use these when there is no link, or when the link is on a job board such as LinkedIn or Indeed. LAYIQ does not read job boards. It looks for the posting on the employer's own system. |
+| `employerId` | string | Only after the tool returned several employers with the same name. |
+
+The result is evidence, never a score or a verdict. It cannot confirm that a recruiter, message or offer is genuine.
+
+### `find_related_job_titles`
+
+| Input | Type | Notes |
+| --- | --- | --- |
+| `title` | string, required | One job title, or a few words about the work. |
+| `occupationCode` | string | Only after the tool returned choices to pick from. |
+
+Covers 923 U.S. occupations from the O*NET database. It describes typical jobs, not the person asking, and does not predict who will be hired.
+
+### `check_resume`
+
+| Input | Type | Notes |
+| --- | --- | --- |
+| `resumeText` | string, required | The resume's words with their line breaks. Leave out the name and contact details. They are not needed. |
+| `canonicalId` | integer | To compare with a job found on LAYIQ. |
+| `jobPosting` | string | To compare with a job from anywhere else: the posting's own text. |
+
+Returns no score and no hiring prediction. It reads words, not a file, so it cannot see columns, tables or text boxes.
+
+## What It Does Not Do
+
+- It does not open a LAYIQ profile, saved resume, saved jobs, application history, account email or billing.
 - It does not calculate a personal Fit score or run a Fit Analysis.
 - It does not save jobs, change a Tracker, submit applications, or monitor jobs in the background.
 - It does not charge a payment method.
-- It does not link your LAYIQ account. You do not need to share a resume, password, payment details or API key.
+- It does not link your LAYIQ account, and never needs a password, payment details or an API key.
 
 Reading results:
 
@@ -62,29 +111,31 @@ Reading results:
 
 ## Connect
 
-All clients use the same endpoint and need no authentication.
-
-### Optional attribution tags
-
-LAYIQ's own setup guides append two query parameters to the endpoint: `utm_source` (one of `claude`, `chatgpt` or `cursor`, matching the client) and `utm_medium=connector`. They are optional attribution labels only. They confer no identity, authorization, quota or special status, and a missing or unrecognized tag simply produces no connector attribution. In clients other than those three, use the plain endpoint.
-
-### Claude
-
-On Claude on the web, open Customize, then Connectors, then Add, then Add custom connector. Name it `LAYIQ Jobs`, paste the address below as the server URL, and continue. Confirm authentication is set to **No sign in**, leave credential and header fields empty, and choose Add. Then enable it in a conversation from the Connectors menu. In a shared workspace, an owner may need to add it first through Organization settings, then Connectors, then Add, then Custom, then Web.
-
-```text
-https://www.layiq.co/mcp?utm_source=claude&utm_medium=connector
-```
-
-Step-by-step guide with example searches: <https://www.layiq.co/connectors/claude>
+Every client uses the same server and needs no sign-in. Some addresses below end with `utm_source` and `utm_medium=connector`. Those are attribution labels only. They confer no identity, authorization, quota or special status, and the plain address works everywhere.
 
 ### ChatGPT
 
-Where your ChatGPT plan and workspace allow custom remote MCP connections, add a custom connection to the address below and choose **no authentication**. The connection should never ask for LAYIQ credentials or account permissions.
+Open [LAYIQ in ChatGPT's plugin directory](https://chatgpt.com/plugins?search=LAYIQ), select **LAYIQ Jobs**, then **Install plugin**. ChatGPT uses an installed plugin when it fits your request. To be sure it uses this one, type **@** and choose LAYIQ Jobs.
+
+### Claude
+
+Add it from [Claude's connector directory](https://claude.ai/directory/layiq-jobs). In a shared workspace, an owner may need to add it first.
+
+Step-by-step guide with example searches: <https://www.layiq.co/connectors/claude>
+
+### Muse
+
+Send Meta's Muse this message:
 
 ```text
-https://www.layiq.co/mcp?utm_source=chatgpt&utm_medium=connector
+Create a custom connector to LAYIQ Jobs, a public job search service. It is a hosted MCP server over Streamable HTTP at https://www.layiq.co/mcp?utm_source=muse&utm_medium=connector and it needs no sign-in or API key. Connect to it, test a job search, and save it as a skill so you use it whenever I ask about jobs, a job posting or my résumé.
 ```
+
+Muse asks to share information with layiq.co. **Allow once** covers one request, and setup makes several. **Always allow this site** covers them all. Meta does not review custom connectors.
+
+### Grok
+
+Open [Connect Apps](https://grok.com/connectors), scroll to the end of the list and choose **Add a custom connector**. Enter `LAYIQ Jobs` as the name and `https://www.layiq.co/mcp` as the server URL, leave the headers empty, then choose **Add MCP**.
 
 ### Cursor
 
@@ -102,9 +153,9 @@ Merge this entry into `~/.cursor/mcp.json` (all projects) or a project's `.curso
 
 LAYIQ has not yet completed its own end-to-end test of this configuration in Cursor.
 
-### Any other MCP client
+### Any Other MCP Client
 
-Point a client that supports remote MCP servers over streamable HTTP at the plain endpoint. No API key, OAuth credentials or request headers are required. The `.mcp.json` file in this repository is a ready-made `mcpServers` entry that uses it:
+Point a client that supports remote MCP servers over Streamable HTTP at the plain address. No API key, OAuth credentials or request headers are required. The `.mcp.json` file in this repository is a ready-made `mcpServers` entry that uses it:
 
 ```json
 {
@@ -116,7 +167,7 @@ Point a client that supports remote MCP servers over streamable HTTP at the plai
 }
 ```
 
-`server.json` in this repository describes the same endpoint for the [Official MCP Registry](https://modelcontextprotocol.io/registry/quickstart) format.
+`server.json` in this repository describes the same server for the [Official MCP Registry](https://modelcontextprotocol.io/registry/quickstart).
 
 ## Links
 
@@ -125,11 +176,11 @@ Point a client that supports remote MCP servers over streamable HTTP at the plai
 - Privacy policy: <https://www.layiq.co/privacy>
 - Support and contact: <https://www.layiq.co/support>
 
-What you type into a search is sent to LAYIQ and can contain personal information if you include it. The privacy notice above describes how it is handled.
+What you type into a search or share for a check is sent to LAYIQ, and can contain personal information if you include it. The privacy notice above describes how it is handled.
 
 ## Trademarks
 
-Claude, ChatGPT, Cursor and other product names are trademarks of their respective owners. Naming a client here describes how to configure it and does not imply any partnership with or endorsement by its owner.
+ChatGPT, Claude, Muse, Grok, Cursor and other product names are trademarks of their respective owners. Naming a client here describes how to configure it and does not imply any partnership with or endorsement by its owner.
 
 ## License
 
