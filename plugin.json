@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "layiq-jobs",
+  "version": "1.1.0",
+  "displayName": "LAYIQ Jobs",
+  "description": "Find jobs, check whether a posting is still open, find related job titles and check your resume. Read-only, with no account or sign-in.",
+  "author": {
+    "name": "LAYIQ",
+    "url": "https://www.layiq.co"
+  },
+  "homepage": "https://www.layiq.co",
+  "repository": "https://github.com/roleworthylabs/layiq-mcp",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://www.layiq.co/connectors/privacy",
+  "termsOfServiceUrl": "https://www.layiq.co/terms",
+  "keywords": [
+    "jobs",
+    "job search",
+    "find a job",
+    "careers",
+    "remote jobs",
+    "job listings",
+    "job posting check",
+    "ghost jobs",
+    "job titles",
+    "career change",
+    "resume",
+    "ATS resume checker",
+    "gaming jobs"
+  ]
+}
