@@ -151,7 +151,7 @@ Merge this entry into `~/.cursor/mcp.json` (all projects) or a project's `.curso
 }
 ```
 
-LAYIQ has not yet completed its own end-to-end test of this configuration in Cursor.
+On December 22, 2026, Cursor's command-line tool connected to this server and listed all six tools. LAYIQ has not yet tested a full chat in Cursor.
 
 ### Any Other MCP Client
 
@@ -168,6 +168,16 @@ Point a client that supports remote MCP servers over Streamable HTTP at the plai
 ```
 
 `server.json` in this repository describes the same server for the [Official MCP Registry](https://modelcontextprotocol.io/registry/quickstart).
+
+## Plugin Package
+
+This repository is also a plugin in the open [Agent Plugins](https://agent-plugins.org) format, for assistants that install a plugin from a Git repository:
+
+| File | What it does |
+| --- | --- |
+| `plugin.json` | Names and describes the plugin. |
+| `mcp.json` | Connects it to the server above. Its address carries the `grok` label, because this package is for Grok's plugin marketplace, which also serves Cursor. |
+| `skills/find-jobs/SKILL.md` | Tells an assistant which tool fits which question, and how to report what comes back. |
 
 ## Links
 
