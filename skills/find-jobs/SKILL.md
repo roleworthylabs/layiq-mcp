@@ -23,7 +23,7 @@ LAYIQ Jobs searches public job postings and checks them. It is read-only. It can
 
 1. Search as soon as you have a job title or a company. If you have neither, ask for one.
 2. Put only the title or company in `query`. Every word must match, so keep it short.
-3. For a place, put the city with its state, or a ZIP code, in `location`. Set `market` to `near`, or to `near_remote` to add remote jobs. For remote jobs only, set `market` to `remote` and leave `location` out.
+3. For a place, put the city with its state, a ZIP code, or a whole US state in `location`. `New York` on its own means the city, so use `NY` for the state. Set `market` to `near`, or to `near_remote` to add remote jobs. For remote jobs only, set `market` to `remote` and leave `location` out.
 4. Treat `minimumCompensation` as a preference. Lower or unknown pay can still appear, so point it out.
 5. If little comes back, offer one change at a time, such as a wider radius or a related title. Ask before you change a limit the person set.
 
