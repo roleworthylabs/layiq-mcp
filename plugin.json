@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "layiq-jobs",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "displayName": "LAYIQ Jobs",
   "description": "Find jobs, check whether a posting is still open, find related job titles and check your resume. Read-only, with no account or sign-in.",
   "author": {
