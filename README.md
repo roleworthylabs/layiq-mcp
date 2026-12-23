@@ -51,13 +51,13 @@ Returns up to 20 listings with LAYIQ job links and a cursor for the next page.
 | Input | Type | Notes |
 | --- | --- | --- |
 | `query` | string, required | Job title or company name. Every word must match, so put places, pay and remote work in their own fields. |
-| `location` | string | A city with its state, such as `Austin, TX`, a US ZIP code, or a whole US state, such as `Texas`. `New York` on its own means the city, so use `NY` for the state. `Washington` on its own means the state, so use `Washington, DC` for the capital. A country on its own is not supported. |
+| `location` | string | A city with its state, such as `Austin, TX`, a US ZIP code, or a whole US state, such as `Texas`. Most large cities work without their state, such as `Chicago`, and so do everyday names such as `NYC` and `Twin Cities`. A name several cities share, such as `Portland` or `Columbus`, needs its state. `New York` on its own means the city, so use `NY` for the state. `Washington` on its own means the state, so use `Washington, DC` for the capital. `United States` searches everywhere, because LAYIQ lists only U.S. jobs. Other countries are not supported. |
 | `market` | string | One of `anywhere`, `near_remote`, `near`, `remote`. The default is `near` with a location and `anywhere` without one. |
 | `radiusMiles` | string | One of `"0"`, `"25"`, `"50"`, `"100"`, `"200"`. The default is 50. Not used for a whole state. |
 | `minimumCompensation` | string | Annual pay preference, such as `"120k"`. Lower or unknown pay can still appear. |
 | `cursor` | string | The cursor from the previous page, copied whole, with the same filters. Leave it out for a new search. |
 
-Choosing `remote` or `anywhere` together with a `location` is rejected, because those modes cannot enforce that location. The assistant should ask before changing the boundary you asked for.
+LAYIQ can't limit remote jobs to a place. A `remote` search that names one runs without it, and `notice` says so. Choosing `anywhere` together with a place is rejected. The assistant should ask before changing the boundary you asked for.
 
 It returns:
 
@@ -201,7 +201,7 @@ Every call finishes in one reply. Nothing runs in the background, so there is no
 | --- | --- | --- |
 | An input is missing, unknown or out of range | `Input validation error`, with the input's name | Fix that input. |
 | The place cannot be located | `LAYIQ could not place that location.` | Use a city with its state, a US ZIP code or a US state. |
-| A `location` came with `remote` or `anywhere` | `Remote and anywhere searches cannot enforce a location restriction.` | Ask which one the person wants. |
+| A place came with `anywhere` | `An anywhere search cannot enforce a location restriction.` | Keep the place and use `near`, or `near_remote` to add remote jobs. |
 | Other filters do not fit together, such as `near` without a `location` | `Check the title, location and search filters` | Fix them without widening the search. |
 | The cursor is old, or something in it changed | `The search cursor is invalid or expired.` | Search again without a cursor. |
 | The job has closed | `That posting is no longer available.` | Search for another job. |
