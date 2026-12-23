@@ -29,16 +29,20 @@ This repository contains documentation and client configuration only. LAYIQ Jobs
 
 The server has six tools, and all of them are read-only.
 
-| Tool | What it does |
-| --- | --- |
-| `search_jobs` | Finds open jobs by title or company, place, remote work and pay. |
-| `search_gaming_jobs` | Finds open jobs of any kind at video game companies. |
-| `get_job_details` | Reads one job posting returned by a search. |
-| `check_job_posting` | Checks whether a posting is still listed by the employer, and what else can be seen about it. |
-| `find_related_job_titles` | Finds other titles for the same work, and jobs connected to it. |
-| `check_resume` | Checks how readable a resume's words are to applicant tracking systems (ATS), and compares it with a job. |
+| Tool | Label | What it does |
+| --- | --- | --- |
+| `search_jobs` | Read | Finds open jobs by title or company, place, remote work and pay. |
+| `search_gaming_jobs` | Read | Finds open jobs of any kind at video game companies. |
+| `get_job_details` | Read | Reads one job posting returned by a search. |
+| `check_job_posting` | Read | Checks whether a posting is still listed by the employer, and what else can be seen about it. |
+| `find_related_job_titles` | Read | Finds other titles for the same work, and jobs connected to it. |
+| `check_resume` | Read | Checks how readable a resume's words are to applicant tracking systems (ATS), and compares it with a job. |
 
-The tool descriptions and input schemas advertised by the server are authoritative for required fields, defaults and bounds.
+- **Labels:** every tool only reads. None is a Write tool, and none is Sensitive, because no tool creates, changes or deletes anything, sends a message or makes a purchase.
+- **Permissions:** none. There is no account, sign-in, scope or key.
+- **Side effects:** none on a LAYIQ account, a posting or an employer. To check a posting, LAYIQ may open its public page or the employer's hiring system. Any call can be repeated safely.
+
+The tool descriptions and schemas advertised by the server are authoritative for required fields, defaults and bounds. Each result comes as structured content, with the same JSON as text.
 
 ### `search_jobs`
 
@@ -55,15 +59,51 @@ Returns up to 20 listings with LAYIQ job links and a cursor for the next page.
 
 Choosing `remote` or `anywhere` together with a `location` is rejected, because those modes cannot enforce that location. The assistant should ask before changing the boundary you asked for.
 
+It returns:
+
+| Output | Type | Notes |
+| --- | --- | --- |
+| `jobs` | list | Up to 20 jobs, with the fields below. Empty when nothing matched. |
+| `hasMore` | boolean | Whether there is a next page. A page can hold fewer than 20 jobs and still have one. |
+| `cursor` | string or null | Send it back as `cursor` for the next page. |
+| `notice` | string, optional | What was searched, or what to try when nothing matched. |
+
+Each job has:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `canonicalId` | integer | The job's ID on LAYIQ, for `get_job_details` and `check_resume`. |
+| `title`, `employer`, `location` | strings | As the posting gives them. |
+| `compensation` | string or null | The listed pay, such as `$80,000 — $95,000 USD per year`. `null` means no pay is listed. |
+| `workMode` | string | `remote`, `hybrid` or `onsite`. Empty when it is not known. |
+| `employmentType` | string | Such as `full_time`, `part_time` or `contract`. Often empty. |
+| `postedAt` | string or null | The posting date and time, in ISO 8601 format. |
+| `url` | string | The job's public page on LAYIQ. |
+| `sourceOnly` | boolean | `true` when LAYIQ shows only these fields and the employer's posting has the rest. |
+
 ### `search_gaming_jobs`
 
 Searches the game developers, publishers and platforms on LAYIQ's [Gaming Companies](https://www.layiq.co/companies/lists/gaming) list, so it also finds jobs whose titles never mention games. It takes the same filters as `search_jobs`, with an optional `title` in place of `query`. Leave out the title to see every open job at those companies.
+
+It returns the same outputs as `search_jobs`, and these:
+
+| Output | Type | Notes |
+| --- | --- | --- |
+| `about` | string | Which companies the search covers. |
+| `companiesUrl`, `careersUrl` | strings | LAYIQ's list of those companies, and its guide to careers in games. |
 
 ### `get_job_details`
 
 | Input | Type | Notes |
 | --- | --- | --- |
 | `canonicalId` | integer, required | The job ID returned by `search_jobs` or `search_gaming_jobs`. |
+
+It returns `job`, which has the same fields as a job in a search. These two are added unless `sourceOnly` is `true`:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `description` | string | The posting's text, up to 24,000 characters. |
+| `requirements` | list | Parts of the posting. Each has a `kind` (`requirements`, `preferred_requirements` or `responsibilities`) and its `items`. |
 
 ### `check_job_posting`
 
@@ -75,6 +115,24 @@ Searches the game developers, publishers and platforms on LAYIQ's [Gaming Compan
 
 The result is evidence, never a score or a verdict. It cannot confirm that a recruiter, message or offer is genuine.
 
+It returns:
+
+| Output | Type | Notes |
+| --- | --- | --- |
+| `outcome` | string | `checked`: one posting was checked. `choose_posting` or `choose_employer`: several fit, so ask which one and call again. `needs_company_and_title`: ask for both. `not_found`: no matching posting could be read, which does not show that a job is fake or closed. |
+| `headline`, `detail` | strings | The result in words. |
+| `checkedAt` | string | When it was checked, in ISO 8601 format. |
+| `evidenceStrength` | object or null | How much LAYIQ could check, as a `label` and a `detail`. |
+| `job` | object or null | The posting's `title`, `company` and `location`. Its `url` is the job's LAYIQ page, or `null` when LAYIQ does not list it. |
+| `dates` | list | Each date found, with its `kind`, `date` and `source`. |
+| `signals` | list | Each thing looked at, with its `title`, `status` and `evidence`. |
+| `couldNotCheck`, `notes` | lists of strings | What could not be checked, and what to know about the result. |
+| `candidates` | list | With `choose_posting`: each posting's `title`, `location` and `url`. |
+| `employers` | list | With `choose_employer`: each employer's `employerId`, `name` and, when known, `openRoles`. |
+| `nextStep` | string or null | What to ask or send next. |
+| `limits` | string | What the result cannot show. |
+| `toolUrl` | string | The same check on LAYIQ's website. |
+
 ### `find_related_job_titles`
 
 | Input | Type | Notes |
@@ -83,6 +141,29 @@ The result is evidence, never a score or a verdict. It cannot confirm that a rec
 | `occupationCode` | string | Only after the tool returned choices to pick from. |
 
 Covers 923 U.S. occupations from the O*NET database. It describes typical jobs, not the person asking, and does not predict who will be hired.
+
+It returns:
+
+| Output | Type | Notes |
+| --- | --- | --- |
+| `outcome` | string | `found`. `choose_title`: the words fit several kinds of work, so ask which one and call again. `not_found`: no similar title in the data. |
+| `headline`, `detail` | strings | The result in words. |
+| `startingJob` | object or null | Where the title was placed: `title`, `occupation`, `occupationCode`, `exampleTask`, `preparation` and `otherTitles`. |
+| `groups` | list | Closest moves, nearby moves and moves one step further. Each has a `name`, a `meaning` and its `titles`. |
+| `choices` | list | Occupations the words could mean: `title`, `occupation`, `occupationCode` and `exampleTask`. |
+| `nextStep` | string or null | What to ask or send next. |
+| `limits`, `source` | strings | What the result cannot show, and where the data comes from. |
+| `toolUrl` | string | The same search on LAYIQ's website. |
+
+Each title in a group has `title`, `occupation`, `occupationCode` and `exampleTask`, and:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `sharedStrengths` | list of strings | Skills, knowledge or software typical of both jobs. |
+| `mayBeNew` | list of strings | What matters in this job and is not listed for the starting job. |
+| `preparation` | string or null | How much education, training or experience the job typically takes. |
+| `through` | string or null | The job that links the two, for a move one step further. |
+| `jobsUrl` | string | Open jobs with this title on LAYIQ. |
 
 ### `check_resume`
 
@@ -93,6 +174,72 @@ Covers 923 U.S. occupations from the O*NET database. It describes typical jobs, 
 | `jobPosting` | string | To compare with a job from anywhere else: the posting's own text. |
 
 Returns no score and no hiring prediction. It reads words, not a file, so it cannot see columns, tables or text boxes.
+
+It returns:
+
+| Output | Type | Notes |
+| --- | --- | --- |
+| `headline` | string | The result in a sentence. |
+| `findings` | list | What to look at, most important first: `title`, `status`, `detail`, `evidence` and `fix`. |
+| `looksFine` | list of strings | Checks with nothing to report. |
+| `readAs` | object | How a simple parser reads the text: standard `headings`, `otherHeadings`, and `jobs` with their `title`, `employer` and `dates`. |
+| `jobComparison` | object or null | With a job: the `job` (its `title`, `employer` and `url`), a `headline`, and the common skills and tools the posting names, split into `inResume` and `notInResume`. Each has the `term` and whether it was `asked` for as `required`, `preferred` or `mentioned`. Terms in the resume also say `where`. |
+| `comparisonNote` | string or null | What the comparison leaves out. |
+| `notChecked` | list of strings | What needs the file, such as the layout. |
+| `limits` | string | What the result cannot show. |
+| `toolUrl` | string | The same check on LAYIQ's website. |
+
+## Results and Errors
+
+Every call finishes in one reply. Nothing runs in the background, so there is no status to check later.
+
+- **It worked:** the result has `ok: true`.
+- **Nothing was found:** this is a result, not an error. The list is empty, or `outcome` is `not_found`.
+- **It could not be done:** the reply has `isError: true`, and `content[0].text` says what to do next. There is no error code and no partial result.
+
+| When | The reply says | What to do |
+| --- | --- | --- |
+| An input is missing, unknown or out of range | `Input validation error`, with the input's name | Fix that input. |
+| The place cannot be located | `LAYIQ could not place that location.` | Use a city with its state, or a US ZIP code. |
+| A `location` came with `remote` or `anywhere` | `Remote and anywhere searches cannot enforce a location restriction.` | Ask which one the person wants. |
+| Other filters do not fit together, such as `near` without a `location` | `Check the title, location and search filters` | Fix them without widening the search. |
+| The cursor is old, or something in it changed | `The search cursor is invalid or expired.` | Search again without a cursor. |
+| The job has closed | `That posting is no longer available.` | Search for another job. |
+| The link is not the address of one job posting | `LAYIQ could not use that link.` | Ask for the full address, or for the company and job title. |
+| The resume is too short, too long, or has lost its line breaks | A sentence that says which | Send the whole resume, with each heading, job and bullet on its own line. |
+| There are too many calls | `LAYIQ job search is busy. Wait 60 seconds before retrying.`, or the same for another tool | Wait 60 seconds. |
+| LAYIQ cannot answer | `LAYIQ job search is temporarily unavailable.`, or the same for another tool | Try again later. |
+
+A tool name the server does not have returns the JSON-RPC error `-32602`. A few requests are refused before they reach a tool:
+
+| HTTP status | Why |
+| --- | --- |
+| 401 | The request had an `Authorization` header. Leave it out, because there is no sign-in. |
+| 403 | The request came from a web page on a site the server does not know. Call it from an app or a server. |
+| 405 | The request was not a `POST`. The server opens no event stream. |
+| 413 | The request was larger than 128 KB. |
+| 503 | The server cannot answer now. Try again later. |
+
+## Limits
+
+Calls are counted each minute on each server instance, across everyone using it. The limits protect the service, so they are not an allowance for one caller, and they can change.
+
+| Tools | Calls a minute |
+| --- | --- |
+| `search_jobs`, `search_gaming_jobs` and `get_job_details` together | 120 |
+| `find_related_job_titles` | 120 |
+| `check_resume` | 40 |
+| `check_job_posting` | 30, of which 15 by company and title |
+
+Posting checks also have a smaller limit for each caller. A call can be refused as well when several others are running at that moment. In each case the reply says to wait.
+
+| Size | Limit |
+| --- | --- |
+| Jobs on a page | 20 |
+| `query`, and `title` in `search_gaming_jobs` | 1,024 characters |
+| `resumeText` | 20,000 characters and 700 lines |
+| `jobPosting` | 20,000 characters |
+| One request | 128 KB |
 
 ## What It Does Not Do
 
@@ -117,11 +264,13 @@ Every client uses the same server and needs no sign-in. Some addresses below end
 
 Open [LAYIQ in ChatGPT's plugin directory](https://chatgpt.com/plugins?search=LAYIQ), select **LAYIQ Jobs**, then **Install plugin**. ChatGPT uses an installed plugin when it fits your request. To be sure it uses this one, type **@** and choose LAYIQ Jobs.
 
+Step-by-step guide: <https://www.layiq.co/connectors/chatgpt>
+
 ### Claude
 
 Add it from [Claude's connector directory](https://claude.ai/directory/layiq-jobs). In a shared workspace, an owner may need to add it first.
 
-Step-by-step guide with example searches: <https://www.layiq.co/connectors/claude>
+Step-by-step guide: <https://www.layiq.co/connectors/claude>
 
 ### Muse
 
@@ -133,9 +282,13 @@ Create a custom connector to LAYIQ Jobs, a public job search service. It is a ho
 
 Muse asks to share information with layiq.co. **Allow once** covers one request, and setup makes several. **Always allow this site** covers them all. Meta does not review custom connectors.
 
+Step-by-step guide: <https://www.layiq.co/connectors/muse>
+
 ### Grok
 
 Open [Connect Apps](https://grok.com/connectors), scroll to the end of the list and choose **Add a custom connector**. Enter `LAYIQ Jobs` as the name and `https://www.layiq.co/mcp` as the server URL, leave the headers empty, then choose **Add MCP**.
+
+Step-by-step guide: <https://www.layiq.co/connectors/grok>
 
 ### Cursor
 
@@ -181,7 +334,7 @@ This repository is also a plugin in the open [Agent Plugins](https://agent-plugi
 
 ## Links
 
-- Claude setup guide: <https://www.layiq.co/connectors/claude>
+- Setup guides for every assistant: <https://www.layiq.co/connectors>
 - Connector privacy notice: <https://www.layiq.co/connectors/privacy>
 - Privacy policy: <https://www.layiq.co/privacy>
 - Support and contact: <https://www.layiq.co/support>
