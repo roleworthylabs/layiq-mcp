@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "layiq-jobs": {
+      "type": "http",
+      "url": "https://www.layiq.co/mcp"
+    }
+  }
+}
