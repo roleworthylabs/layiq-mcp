@@ -18,7 +18,7 @@ This repository contains documentation and client configuration only. LAYIQ Jobs
 
 ## What You Can Ask
 
-- "Find remote software engineer jobs that list at least $120,000 a year. Show the pay and location for each."
+- "Find remote software engineer jobs, ideally $120,000 a year or more. Show the pay and location for each."
 - "Find data analyst jobs within 25 miles of Chicago, Illinois. Leave out remote jobs."
 - "Find producer jobs at video game companies, remote or near Los Angeles."
 - "Is this job still open? Here is the link."
@@ -66,7 +66,7 @@ It returns:
 | `jobs` | list | Up to 20 jobs, with the fields below. Empty when nothing matched. |
 | `hasMore` | boolean | Whether there is a next page. A page can hold fewer than 20 jobs and still have one. |
 | `cursor` | string or null | Send it back as `cursor` for the next page. |
-| `notice` | string, optional | What was searched, or what to try when nothing matched. |
+| `notice` | string, optional | What was searched, how few jobs matched, how many list lower pay or no pay when you gave a figure, or what to try when nothing matched. |
 
 Each job has:
 
@@ -77,7 +77,7 @@ Each job has:
 | `compensation` | string or null | The listed pay, such as `$80,000 — $95,000 USD per year`. `null` means no pay is listed. |
 | `workMode` | string | `remote`, `hybrid` or `onsite`. Empty when it is not known. |
 | `employmentType` | string | Such as `full_time`, `part_time` or `contract`. Often empty. |
-| `postedAt` | string or null | The posting date and time, in ISO 8601 format. |
+| `postedAt` | string or null | The date LAYIQ has for the posting, in ISO 8601 format. Some are estimates. |
 | `url` | string | The job's public page on LAYIQ. |
 | `sourceOnly` | boolean | `true` when LAYIQ shows only these fields and the employer's posting has the rest. |
 
@@ -109,7 +109,7 @@ It returns `job`, which has the same fields as a job in a search. These two are 
 
 | Input | Type | Notes |
 | --- | --- | --- |
-| `url` | string | The posting's own link. |
+| `url` | string | The posting's own link, or a job's LAYIQ link. For many LAYIQ links, the employer's hiring system is asked too. |
 | `company` and `title` | strings | Use these when there is no link, or when the link is on a job board such as LinkedIn or Indeed. LAYIQ does not read job boards. It looks for the posting on the employer's own system. |
 | `employerId` | string | Only after the tool returned several employers with the same name. |
 
@@ -195,19 +195,19 @@ Every call finishes in one reply. Nothing runs in the background, so there is no
 
 - **It worked:** the result has `ok: true`.
 - **Nothing was found:** this is a result, not an error. The list is empty, or `outcome` is `not_found`.
-- **It could not be done:** the reply has `isError: true`, and `content[0].text` says what to do next. There is no error code and no partial result.
+- **It could not be done:** the reply has `isError: true`. `content[0].text` says what happened, in words for the person. A second block, when there is one, tells the assistant what to do. There is no error code and no partial result.
 
 | When | The reply says | What to do |
 | --- | --- | --- |
 | An input is missing, unknown or out of range | `Input validation error`, with the input's name | Fix that input. |
 | The place cannot be located | `LAYIQ could not place that location.` | Use a city with its state, a US ZIP code or a US state. |
-| A place came with `anywhere` | `An anywhere search cannot enforce a location restriction.` | Keep the place and use `near`, or `near_remote` to add remote jobs. |
-| Other filters do not fit together, such as `near` without a `location` | `Check the title, location and search filters` | Fix them without widening the search. |
-| The cursor is old, or something in it changed | `The search cursor is invalid or expired.` | Search again without a cursor. |
+| A place came with `anywhere` | `LAYIQ cannot search a place and anywhere at once.` | Keep the place and use `near`, or `near_remote` to add remote jobs. |
+| Other filters do not fit together, such as `near` without a `location` | `LAYIQ could not run that search.` | Fix them without widening the search. |
+| The cursor is old, or something in it changed | `That page of results has expired.` | Search again without a cursor. |
 | The job has closed | `That posting is no longer available.` | Search for another job. |
 | The link is not the address of one job posting | `LAYIQ could not use that link.` | Ask for the full address, or for the company and job title. |
 | The resume is too short, too long, or has lost its line breaks | A sentence that says which | Send the whole resume, with each heading, job and bullet on its own line. |
-| There are too many calls | `LAYIQ job search is busy. Wait 60 seconds before retrying.`, or the same for another tool | Wait 60 seconds. |
+| There are too many calls | `LAYIQ job search is busy. Try again in 12 seconds.` or `in a few seconds`, or the same for another tool. The job checker can say to wait 60 seconds. | Wait as long as the reply says. |
 | LAYIQ cannot answer | `LAYIQ job search is temporarily unavailable.`, or the same for another tool | Try again later. |
 
 A tool name the server does not have returns the JSON-RPC error `-32602`. A few requests are refused before they reach a tool:
@@ -231,7 +231,7 @@ Calls are counted each minute on each server instance, across everyone using it.
 | `check_resume` | 40 |
 | `check_job_posting` | 30, of which 15 by company and title |
 
-Posting checks also have a smaller limit for each caller. A call can be refused as well when several others are running at that moment. In each case the reply says to wait.
+Posting checks also have a smaller limit for each caller. When four searches or job reads are already running, the next few wait up to 3 seconds for a turn. The other tools do not wait. When a call is refused, the reply says to wait.
 
 | Size | Limit |
 | --- | --- |
@@ -308,7 +308,7 @@ On December 22, 2026, Cursor's command-line tool connected to this server and li
 
 ### Any Other MCP Client
 
-Point a client that supports remote MCP servers over Streamable HTTP at the plain address. No API key, OAuth credentials or request headers are required. The `.mcp.json` file in this repository is a ready-made `mcpServers` entry that uses it:
+Point a client that supports remote MCP servers over Streamable HTTP at the plain address. No API key, OAuth credentials or request headers are required. Copy this `mcpServers` entry. The `.mcp.json` file in this repository is the same entry with the `grok` label, because the plugin marketplace can read it:
 
 ```json
 {
@@ -329,8 +329,10 @@ This repository is also a plugin in the open [Agent Plugins](https://agent-plugi
 | File | What it does |
 | --- | --- |
 | `plugin.json` | Names and describes the plugin. |
-| `mcp.json` | Connects it to the server above. Its address carries the `grok` label, because this package is for Grok's plugin marketplace, which also serves Cursor. |
+| `.cursor-plugin/plugin.json` | The same plugin in the Cursor format, with the logo. |
+| `mcp.json` and `.mcp.json` | Connect it to the server above. Their address carries the `grok` label, because this package is for Grok's plugin marketplace, which also serves Cursor. |
 | `skills/find-jobs/SKILL.md` | Tells an assistant which tool fits which question, and how to report what comes back. |
+| `skills/get-started/SKILL.md` | Suggests what to ask first. |
 
 ## Links
 

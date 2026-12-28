@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "layiq-jobs": {
-      "url": "https://www.layiq.co/mcp"
+      "url": "https://www.layiq.co/mcp?utm_source=grok&utm_medium=connector"
     }
   }
 }

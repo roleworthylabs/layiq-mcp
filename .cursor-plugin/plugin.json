@@ -1,0 +1,30 @@
+{
+  "name": "layiq-jobs",
+  "displayName": "LAYIQ Jobs",
+  "version": "1.2.0",
+  "description": "Find open U.S. jobs by title and place, with a pay goal if you have one. Check whether a posting is still listed, find related job titles and check your resume's wording. No account or sign-in. It does not apply for you.",
+  "author": {
+    "name": "LAYIQ"
+  },
+  "homepage": "https://www.layiq.co",
+  "repository": "https://github.com/roleworthylabs/layiq-mcp",
+  "license": "MIT",
+  "keywords": [
+    "jobs",
+    "job search",
+    "find a job",
+    "careers",
+    "remote jobs",
+    "job listings",
+    "job posting check",
+    "ghost jobs",
+    "job titles",
+    "career change",
+    "resume",
+    "ATS resume checker",
+    "gaming jobs"
+  ],
+  "logo": "assets/logo.png",
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json"
+}
