@@ -11,7 +11,7 @@
   "repository": "https://github.com/roleworthylabs/layiq-mcp",
   "license": "MIT",
   "keywords": ["jobs", "job search", "find a job", "careers", "remote jobs", "job listings", "job posting check", "job titles", "career change", "resume", "gaming jobs"],
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://www.layiq.co/connectors/claude",
   "supportUrl": "https://www.layiq.co/support",
   "privacyPolicyUrl": "https://www.layiq.co/connectors/privacy",
