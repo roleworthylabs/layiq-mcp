@@ -6,7 +6,7 @@ license: MIT
 
 # Check a Job Posting
 
-Call `check_job_posting` with the posting's link, its LAYIQ link, or the company and job title. For a job from a LAYIQ search, use its LAYIQ link. Job boards such as LinkedIn and Indeed are not read: give the company and title, and the check looks on the employer's own system.
+Call `check_job_posting` with the posting's link, its LAYIQ link, or the company and job title. For a job from a LAYIQ search, use its LAYIQ link. Job boards such as LinkedIn and Indeed are not read: give the company and title, and the check looks on the employer's own system or, where that cannot be read, in LAYIQ's listings. Say which one the reply used.
 
 - If it returns several postings or employers, ask which one the person saw and call it again.
 - Report the result as evidence, with its date, and say what could not be checked.
