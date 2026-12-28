@@ -1,6 +1,6 @@
 ---
 name: find-jobs
-description: Find open U.S. jobs and check postings. Use when someone is looking for work or asks about jobs, including finding openings by title, company, place, remote work or pay, finding jobs at video game companies, reading or comparing postings, checking whether a job is real, still open or a ghost job, finding other titles for the same work, planning a career change, or checking a resume for ATS problems or against a job. Read-only, with no account or sign-in.
+description: Find open U.S. jobs and check postings. Use when someone is looking for work or asks about jobs, with or without a job title, including finding openings by title, company, place, remote work or pay, finding jobs at video game companies, reading or comparing postings, checking whether a job is real, still open or a ghost job, finding other titles for the same work, planning a career change, or checking a resume for ATS problems or against a job. Read-only, with no account or sign-in.
 license: MIT
 ---
 
