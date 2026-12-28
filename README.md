@@ -20,6 +20,8 @@ This repository contains documentation and client configuration only. LAYIQ Jobs
 
 - "Find remote software engineer jobs, ideally $120,000 a year or more. Show the pay and location for each."
 - "Find data analyst jobs within 25 miles of Chicago, Illinois. Leave out remote jobs."
+- "Find warehouse jobs near Dallas from this week, at least $20 an hour."
+- "Show me any remote jobs that pay over $80,000 a year."
 - "Find producer jobs at video game companies, remote or near Los Angeles."
 - "Is this job still open? Here is the link."
 - "I'm a data analyst. What other job titles are connected to mine?"
@@ -50,11 +52,12 @@ Returns up to 20 listings with LAYIQ job links and a cursor for the next page.
 
 | Input | Type | Notes |
 | --- | --- | --- |
-| `query` | string, required | Job title or company name. Every word must match, so put places, pay and remote work in their own fields. |
+| `query` | string | Job title or company name. Every word must match, so put places, pay and remote work in their own fields. Leave it out to see every kind of job. |
 | `location` | string | A city with its state, such as `Austin, TX`, a US ZIP code, or a whole US state, such as `Texas`. Most large cities work without their state, such as `Chicago`, and so do everyday names such as `NYC` and `Twin Cities`. A name several cities share, such as `Portland` or `Columbus`, needs its state. `New York` on its own means the city, so use `NY` for the state. `Washington` on its own means the state, so use `Washington, DC` for the capital. `United States` searches everywhere, because LAYIQ lists only U.S. jobs. Other countries are not supported. |
 | `market` | string | One of `anywhere`, `near_remote`, `near`, `remote`. The default is `near` with a location and `anywhere` without one. |
 | `radiusMiles` | string | One of `"0"`, `"25"`, `"50"`, `"100"`, `"200"`. The default is 50. Not used for a whole state. |
-| `minimumCompensation` | string | Annual pay preference, such as `"120k"`. Lower or unknown pay can still appear. |
+| `minimumCompensation` | string | Pay preference, such as `"120k"` or `"$20 an hour"`. Pay by the hour, day, week or month counts as a full-time year. Lower or unknown pay can still appear. |
+| `postedWithinDays` | string | One of `"7"`, `"14"`, `"30"`. Only jobs posted in that time. Leave it out for any date. |
 | `cursor` | string | The cursor from the previous page, copied whole, with the same filters. Leave it out for a new search. |
 
 LAYIQ can't limit remote jobs to a place. A `remote` search that names one runs without it, and `notice` says so. Choosing `anywhere` together with a place is rejected. The assistant should ask before changing the boundary you asked for.
@@ -74,7 +77,7 @@ Each job has:
 | --- | --- | --- |
 | `canonicalId` | integer | The job's ID on LAYIQ, for `get_job_details` and `check_resume`. |
 | `title`, `employer`, `location` | strings | As the posting gives them. |
-| `compensation` | string or null | The listed pay, such as `$80,000 — $95,000 USD per year`. `null` means no pay is listed. |
+| `compensation` | string or null | The listed pay, such as `$80,000 — $95,000 USD per year`. Pay by the hour, day, week or month is followed by what a full-time year of it comes to, unless the job has fewer hours. `null` means no pay is listed. |
 | `workMode` | string | `remote`, `hybrid` or `onsite`. Empty when it is not known. |
 | `employmentType` | string | Such as `full_time`, `part_time` or `contract`. Often empty. |
 | `postedAt` | string or null | The date LAYIQ has for the posting, in ISO 8601 format. Some are estimates. |
@@ -102,7 +105,7 @@ It returns `job`, which has the same fields as a job in a search. These two are 
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `description` | string | The posting's text, up to 24,000 characters. |
+| `description` | string | A short note from LAYIQ, then the posting's text, up to 24,000 characters. The note says that this is LAYIQ's copy and does not show whether the job is still open. |
 | `requirements` | list | Parts of the posting. Each has a `kind` (`requirements`, `preferred_requirements` or `responsibilities`) and its `items`. |
 
 ### `check_job_posting`
@@ -159,8 +162,8 @@ Each title in a group has `title`, `occupation`, `occupationCode` and `exampleTa
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `sharedStrengths` | list of strings | Skills, knowledge or software typical of both jobs. |
-| `mayBeNew` | list of strings | What matters in this job and is not listed for the starting job. |
+| `sharedStrengths` | list of strings | Skills, knowledge or software typical of both jobs. Short or empty when O*NET does not rate one of them, and `limits` says so. |
+| `mayBeNew` | list of strings | What matters in this job and is not listed for the starting job. Empty when O*NET does not rate the starting job. |
 | `preparation` | string or null | How much education, training or experience the job typically takes. |
 | `through` | string or null | The job that links the two, for a move one step further. |
 | `jobsUrl` | string | Open jobs with this title on LAYIQ. |
@@ -201,8 +204,10 @@ Every call finishes in one reply. Nothing runs in the background, so there is no
 | --- | --- | --- |
 | An input is missing, unknown or out of range | `Input validation error`, with the input's name | Fix that input. |
 | The place cannot be located | `LAYIQ could not place that location.` | Use a city with its state, a US ZIP code or a US state. |
+| The place is outside the U.S. | `LAYIQ lists U.S. jobs only, and that place is outside the U.S.` | Use a U.S. place, or search remote jobs. |
+| `near` or `near_remote` came without a place | `LAYIQ needs a place to search near.` | Ask where the person wants to work. |
 | A place came with `anywhere` | `LAYIQ cannot search a place and anywhere at once.` | Keep the place and use `near`, or `near_remote` to add remote jobs. |
-| Other filters do not fit together, such as `near` without a `location` | `LAYIQ could not run that search.` | Fix them without widening the search. |
+| A filter cannot be read, such as pay without a figure | `LAYIQ could not run that search.` | Fix it without widening the search. |
 | The cursor is old, or something in it changed | `That page of results has expired.` | Search again without a cursor. |
 | The job has closed | `That posting is no longer available.` | Search for another job. |
 | The link is not the address of one job posting | `LAYIQ could not use that link.` | Ask for the full address, or for the company and job title. |
@@ -226,7 +231,7 @@ Calls are counted each minute on each server instance, across everyone using it.
 
 | Tools | Calls a minute |
 | --- | --- |
-| `search_jobs`, `search_gaming_jobs` and `get_job_details` together | 120 |
+| `search_jobs`, `search_gaming_jobs` and `get_job_details` together | 400 |
 | `find_related_job_titles` | 120 |
 | `check_resume` | 40 |
 | `check_job_posting` | 30, of which 15 by company and title |
@@ -262,7 +267,7 @@ Every client uses the same server and needs no sign-in. Some addresses below end
 
 ### ChatGPT
 
-Open [LAYIQ in ChatGPT's plugin directory](https://chatgpt.com/plugins?search=LAYIQ), select **LAYIQ Jobs**, then **Install plugin**. ChatGPT uses an installed plugin when it fits your request. To be sure it uses this one, type **@** and choose LAYIQ Jobs.
+Open [LAYIQ in ChatGPT's plugin directory](https://chatgpt.com/plugins?search=LAYIQ), select **Job Search by LAYIQ**, then **Install plugin**. That is LAYIQ Jobs under its name in ChatGPT. ChatGPT uses an installed plugin when it fits your request. To be sure it uses this one, type **@** and choose Job Search by LAYIQ.
 
 Step-by-step guide: <https://www.layiq.co/connectors/chatgpt>
 
