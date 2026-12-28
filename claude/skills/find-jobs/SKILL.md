@@ -22,9 +22,10 @@ LAYIQ Jobs searches public job postings in the United States. It is read-only. I
 1. Search once you have a job title or a company. If you have neither, ask for one.
 2. Put only the title or company in `query`. Every word must match, so keep it short.
 3. For a place, put the city with its state, a ZIP code or a whole U.S. state in `location`, and set `market` to `near`, or to `near_remote` to add remote jobs. `New York` on its own means the city, so use `NY` for the state. For remote jobs only, set `market` to `remote` and leave `location` out. LAYIQ can't limit remote jobs to a place. If you send one anyway, the search runs without it.
-4. `minimumCompensation` is a preference. Jobs with lower or unlisted pay can still appear, so point those out.
-5. If little comes back, offer one change at a time, such as a wider distance or a related title. Ask before changing a limit the person set.
-6. If the reply has a `notice`, pass on what it says in a few words of your own.
+4. `minimumCompensation` takes yearly or hourly pay, such as `90k` or `$20 an hour`. It is a preference: jobs with lower or unlisted pay can still appear, so point those out.
+5. If they ask for new or recent jobs, set `postedWithinDays` to `7`, `14` or `30`. For a shorter time use `7` and check each job's date.
+6. If little comes back, offer one change at a time, such as a wider distance or a related title. Ask before changing a limit the person set.
+7. If the reply has a `notice`, pass on what it says in a few words of your own.
 
 ## Answer
 
