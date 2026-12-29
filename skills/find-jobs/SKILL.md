@@ -1,6 +1,6 @@
 ---
 name: find-jobs
-description: Find open U.S. jobs and check postings. Use when someone is looking for work or asks about jobs, with or without a job title, including finding openings by title, company, place, remote work or pay, finding jobs at video game companies, reading or comparing postings, checking whether a job is real, still open or a ghost job, finding other titles for the same work, planning a career change, or checking a resume for ATS problems or against a job. Read-only, with no account or sign-in.
+description: Find open U.S. jobs and check postings. Use when someone is looking for work or asks about jobs, with or without a job title, including what job would be good for them or which jobs fit their resume, finding openings by title, company, place, remote work or pay, finding jobs at video game companies, reading or comparing postings, checking whether a job is real, still open or a ghost job, finding other titles for the same work, planning a career change, or checking a resume for ATS problems or against a job. Read-only, with no account or sign-in.
 license: MIT
 ---
 
@@ -13,6 +13,7 @@ LAYIQ Jobs searches public job postings and checks them. It is read-only. It can
 | The person wants to | Tool |
 | --- | --- |
 | Find open jobs by title, company, place, remote work or pay | `search_jobs` |
+| Know what job would be good for them, or which open jobs fit their resume or experience | `find_jobs_that_fit` |
 | Find any kind of job at a video game company | `search_gaming_jobs` |
 | Know what a job asks for and pays | `get_job_details` |
 | Know whether a posting is real, still open or worth applying to | `check_job_posting` |
@@ -28,6 +29,16 @@ LAYIQ Jobs searches public job postings and checks them. It is read-only. It can
 5. If they ask for new or recent jobs, set `postedWithinDays` to `7`, `14` or `30`. For a shorter time use `7` and check each job's date.
 6. If little comes back, offer one change at a time, such as a wider radius or a related title. Ask before you change a limit the person set.
 7. If the reply has a `notice`, pass on what it says in a few words of your own.
+
+## Find Jobs That Fit
+
+1. It compares open jobs with the work someone tells you about. Use what the chat already holds. If that is a line or two, ask once for more: each job's title, what they did there every day, and when it started and ended. A short history gives low estimates and misses good jobs. For a first job, school projects, volunteering or a club will do, or an empty list.
+2. Put each job in `workHistory` with everything they did there, in plain English sentences that start with a verb. Copy a resume's lines without summarizing. Add nothing they did not say. Leave out their name, contact details, health information and ID numbers.
+3. Put every license and certification in `certificates`, with the state for a license. A job that requires one gets no estimate until it is named.
+4. Put the kinds of work they want in `jobTitles`. If they ask what would suit them, use their recent titles and close ones. Put where they want to work in `location`.
+5. If a job's `confirm` names a license, ask whether they hold it. After a yes, call again with it in `certificates`. Never assume they hold it.
+6. Give the Estimated Fit as the tool does, such as "7.4 out of 10". It is an estimate from what they shared, not a prediction of who will be hired. Without a number, say why: a license to confirm, or too little about their work.
+7. `checkFirst` is something the posting asks for and their history does not show. They may still have it, so ask.
 
 ## Answer
 
