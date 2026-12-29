@@ -59,7 +59,8 @@ Returns up to 20 listings with LAYIQ job links and a cursor for the next page.
 | `market` | string | One of `anywhere`, `near_remote`, `near`, `remote`. The default is `near` with a location and `anywhere` without one. |
 | `radiusMiles` | string | One of `"0"`, `"25"`, `"50"`, `"100"`, `"200"`. The default is 50. Not used for a whole state. |
 | `minimumCompensation` | string | Pay preference, such as `"120k"` or `"$20 an hour"`. Pay by the hour, day, week or month counts as a full-time year. Lower or unknown pay can still appear. |
-| `postedWithinDays` | string | One of `"7"`, `"14"`, `"30"`. Only jobs posted in that time. Leave it out for any date. |
+| `postedWithinDays` | string | One of `"1"`, `"3"`, `"7"`, `"14"`, `"30"`. Only jobs posted in that time; `"1"` is today and yesterday. Leave it out for any date. |
+| `excludeJobIds` | array of integers | `canonicalId` of jobs to leave out because the person has already seen them, up to 500. For a search repeated every day. |
 | `cursor` | string | The cursor from the previous page, copied whole, with the same filters. Leave it out for a new search. |
 
 LAYIQ can't limit remote jobs to a place. A `remote` search that names one runs without it, and `notice` says so. Choosing `anywhere` together with a place is rejected. The assistant should ask before changing the boundary you asked for.
@@ -107,6 +108,7 @@ Answers "What job would be good for me?". It searches recent jobs for the titles
 | `jobTitles` | list | One to six titles to look for. Without them, the person's own latest titles are searched. |
 | `location` | string | A city with its state, a US ZIP code, a whole US state, or `Remote`. Remote jobs are included near a place, unless this also says `not remote`. Leave it out for the whole U.S. |
 | `skills`, `education`, `certificates` | lists | Certificates include licenses, with their state. A job that requires one gets no estimate until it is named. |
+| `postedWithinDays`, `excludeJobIds` | string, array of integers | As in `search_jobs`. Without a date, the last 30 days are searched. |
 
 Leave out the name, contact details, health information and ID numbers. LAYIQ does not store the work history. How it is handled is in the [connector privacy notice](https://www.layiq.co/connectors/privacy).
 
