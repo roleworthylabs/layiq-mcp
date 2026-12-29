@@ -107,10 +107,10 @@ Answers "What job would be good for me?". It searches recent jobs for the titles
 | `workHistory` | list, required | Up to 15 jobs, latest first. Each has a `title` and `duties`, and a `start` and `end` when known. An empty list is an answer too: someone looking for a first job sees open jobs without an estimate. |
 | `jobTitles` | list | One to six titles to look for. Without them, the person's own latest titles are searched. |
 | `location` | string | A city with its state, a US ZIP code, a whole US state, or `Remote`. Remote jobs are included near a place, unless this also says `not remote`. Leave it out for the whole U.S. |
-| `skills`, `education`, `certificates` | lists | Certificates include licenses, with their state. A job that requires one gets no estimate until it is named. |
+| `skills`, `education`, `certificates` | lists | Certificates include licenses, with their state and no license number. A job that requires one gets no estimate until it is named. |
 | `postedWithinDays`, `excludeJobIds` | string, array of integers | As in `search_jobs`. Without a date, the last 30 days are searched. |
 
-Leave out the name, contact details, health information and ID numbers. LAYIQ does not store the work history. How it is handled is in the [connector privacy notice](https://www.layiq.co/connectors/privacy).
+Leave out the name, contact details, health information and ID numbers, and anything about other people. LAYIQ does not store the work history. How it is handled is in the [connector privacy notice](https://www.layiq.co/connectors/privacy).
 
 It returns:
 
@@ -122,7 +122,7 @@ It returns:
 | `searchedTitles` | list of strings | The titles that were searched. |
 | `notice` | string, optional | What to confirm or add, and where this looked. |
 | `limits` | string | What the estimate cannot show. |
-| `account` | object | What a free LAYIQ account adds, as `text` and `url`. Not needed to open or apply to these jobs. |
+| `account` | object, optional | Where someone can save these jobs and track their applications, as `text` and `url`. Not needed to open or apply to them. |
 | `toolUrl` | string | The same match on LAYIQ's website. |
 
 | Job field | Type | Notes |

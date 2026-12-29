@@ -32,10 +32,10 @@ LAYIQ Jobs searches public job postings and checks them. It is read-only. It can
 
 ## Find Jobs That Fit
 
-1. It compares open jobs with the work someone tells you about. Use what the chat already holds. If that is a line or two, ask once for more: each job's title, what they did there every day, and when it started and ended. A short history gives low estimates and misses good jobs. For a first job, school projects, volunteering or a club will do, or an empty list.
-2. Put each job in `workHistory` with everything they did there, in plain English sentences that start with a verb. Copy a resume's lines without summarizing. Add nothing they did not say. Leave out their name, contact details, health information and ID numbers.
-3. Put every license and certification in `certificates`, one in each entry, with only its name, state and dates, such as `Registered Nurse license, Texas`. A job that requires one gets no estimate until it is named.
-4. Put the kinds of work they want in `jobTitles`. If they ask what would suit them, use their recent titles and close ones. Put where they want to work in `location`.
+1. It compares open jobs with the work someone tells you about. Use what the chat already holds. If that is a line or two, ask once what they did in each job, and when it started and ended: each duty is compared with the postings. For a first job, school projects, volunteering or a club will do, or an empty list.
+2. Put each job in `workHistory` with its duties, tools and results, each in one plain English sentence that starts with a verb, instead of a summary. Add nothing they did not say. Leave out their name, contact details, health information and ID numbers, and anything about other people, such as patients.
+3. Put the licenses and certifications they name in `certificates`, one in each entry, with the name, state and dates but no license number, such as `Registered Nurse license, Texas`. A job that requires one gets no estimate until it is named.
+4. Put the kinds of work they want in `jobTitles`. If they ask what would suit them, use their recent titles and close ones. Put where they want to work in `location`. If they have not said, use the place on their resume, or ask.
 5. If a job's `confirm` names a license, ask whether they hold it. After a yes, call again with it in `certificates`. Never assume they hold it.
 6. Give the Estimated Fit as the tool does, such as "7.4 out of 10". It is an estimate from what they shared, not a prediction of who will be hired. Without a number, say why: a license to confirm, or too little about their work.
 7. `checkFirst` is something the posting asks for and their history does not show. They may still have it, so ask.
