@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "layiq-jobs",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "displayName": "LAYIQ Jobs",
   "description": "Find open U.S. jobs by title and place, or see which ones fit your work history. Check whether a posting is still listed, find related job titles and check your resume's wording. No account or sign-in. It does not apply for you.",
   "author": {
