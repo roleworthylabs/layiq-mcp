@@ -13,6 +13,7 @@ LAYIQ Jobs searches public job postings in the United States. It is read-only. I
 | The person wants to | Tool |
 | --- | --- |
 | Find open jobs by title, company, place, remote work or pay | `search_jobs` |
+| Know what job would be good for them, or which open jobs fit their work history | `find_jobs_that_fit`, as the find-jobs-that-fit skill says |
 | Find any kind of job at a video game company | `search_gaming_jobs` |
 | Read what a job from those results asks for and pays | `get_job_details` |
 | Learn what else their job is called, or what jobs connect to it | `find_related_job_titles` |
@@ -23,7 +24,7 @@ LAYIQ Jobs searches public job postings in the United States. It is read-only. I
 2. Put only the title or company in `query`. Every word must match, so keep it short. In `search_gaming_jobs` this field is called `title`, and it takes a job title only. For part-time work, add `part time`: that finds jobs with those words in the title, so say others may be missing.
 3. For a place, put the city with its state, a ZIP code or a whole U.S. state in `location`, and set `market` to `near`, or to `near_remote` to add remote jobs. `New York` on its own means the city, so use `NY` for the state. For remote jobs only, set `market` to `remote` and leave `location` out. LAYIQ can't limit remote jobs to a place. If you send one anyway, the search runs without it.
 4. `minimumCompensation` takes yearly or hourly pay, such as `90k` or `$20 an hour`. It is a preference: jobs with lower or unlisted pay can still appear, so point those out.
-5. If they ask for new or recent jobs, set `postedWithinDays` to `7`, `14` or `30`. For a shorter time use `7` and check each job's date.
+5. If they ask for new or recent jobs, set `postedWithinDays` to `1` (today and yesterday), `3`, `7`, `14` or `30`.
 6. If little comes back, offer one change at a time, such as a wider distance or a related title. Ask before changing a limit the person set.
 7. If the reply has a `notice`, pass on what it says in a few words of your own.
 

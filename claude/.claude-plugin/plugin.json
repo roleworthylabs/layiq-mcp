@@ -1,8 +1,8 @@
 {
   "name": "layiq-jobs",
   "displayName": "LAYIQ Jobs",
-  "version": "1.0.4",
-  "description": "Job search for the U.S.: find open jobs by title and place, with a pay goal if you have one. Check whether a posting is still listed, find related job titles and check your resume's wording. No account or sign-in. It does not apply for you.",
+  "version": "1.0.5",
+  "description": "Job search for the U.S.: find open jobs by title and place, with a pay goal if you have one, or share your work history and see which ones fit it. Check whether a posting is still listed, find related job titles and check your resume's wording. No account or sign-in. It does not apply for you.",
   "author": {
     "name": "LAYIQ",
     "url": "https://www.layiq.co"
