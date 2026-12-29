@@ -277,7 +277,7 @@ Calls are counted each minute on each server instance, across everyone using it.
 | `check_job_posting` | 30, of which 15 by company and title |
 | `find_jobs_that_fit` | 15 |
 
-Posting checks also have a smaller limit for each caller. When four searches or job reads are already running, the next few wait up to 3 seconds for a turn. The other tools do not wait. When a call is refused, the reply says to wait.
+Posting checks and job matches also have a smaller limit for each caller. When four searches or job reads are already running, the next few wait up to 3 seconds for a turn. Posting checks and job matches wait up to 8 seconds. Related titles and resume checks do not wait. When a call is refused, the reply says to wait.
 
 | Size | Limit |
 | --- | --- |
