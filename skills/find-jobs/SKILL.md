@@ -1,6 +1,6 @@
 ---
 name: find-jobs
-description: Find open U.S. jobs and check postings. Use when someone is looking for work or asks about jobs, with or without a job title, including finding openings by title, company, place, remote work or pay, finding jobs at video game companies, reading or comparing postings, checking whether a job is real, still open or a ghost job, finding other titles for the same work, planning a career change, or checking a resume for ATS problems or against a job. Read-only, with no account or sign-in.
+description: Find open U.S. jobs and check postings. Use when someone is looking for work or asks about jobs, with or without a job title, including what job would be good for them or which jobs fit their resume, finding openings by title, company, place, remote work or pay, finding jobs at video game companies, reading or comparing postings, checking whether a job is real, still open or a ghost job, finding other titles for the same work, planning a career change, or checking a resume for ATS problems or against a job. Read-only, with no account or sign-in.
 license: MIT
 ---
 
@@ -13,6 +13,7 @@ LAYIQ Jobs searches public job postings and checks them. It is read-only. It can
 | The person wants to | Tool |
 | --- | --- |
 | Find open jobs by title, company, place, remote work or pay | `search_jobs` |
+| Know what job would be good for them, or which open jobs fit their resume or experience | `find_jobs_that_fit` |
 | Find any kind of job at a video game company | `search_gaming_jobs` |
 | Know what a job asks for and pays | `get_job_details` |
 | Know whether a posting is real, still open or worth applying to | `check_job_posting` |
@@ -25,9 +26,29 @@ LAYIQ Jobs searches public job postings and checks them. It is read-only. It can
 2. Put only the title or company in `query`. Every word must match, so keep it short.
 3. For a place, put the city with its state, a ZIP code, or a whole US state in `location`. `New York` on its own means the city, so use `NY` for the state. Set `market` to `near`, or to `near_remote` to add remote jobs. For remote jobs only, set `market` to `remote` and leave `location` out. LAYIQ can't limit remote jobs to a place. If you send one anyway, the search runs without it and `notice` says so: pass that on.
 4. `minimumCompensation` takes yearly or hourly pay, such as `90k` or `$20 an hour`. It is a preference: lower or unknown pay can still appear, so point it out.
-5. If they ask for new or recent jobs, set `postedWithinDays` to `7`, `14` or `30`. For a shorter time use `7` and check each job's date.
+5. If they ask for new or recent jobs, set `postedWithinDays` to `1` (today and yesterday), `3`, `7`, `14` or `30`.
 6. If little comes back, offer one change at a time, such as a wider radius or a related title. Ask before you change a limit the person set.
 7. If the reply has a `notice`, pass on what it says in a few words of your own.
+
+## Find Jobs That Fit
+
+1. It compares open jobs with the work someone tells you about. Use what the chat already holds. If that is a line or two, ask once for more: each job's title, what they did there every day, and when it started and ended. A short history gives low estimates and misses good jobs. For a first job, school projects, volunteering or a club will do, or an empty list.
+2. Put each job in `workHistory` with everything they did there, in plain English sentences that start with a verb. Copy a resume's lines without summarizing. Add nothing they did not say. Leave out their name, contact details, health information and ID numbers.
+3. Put every license and certification in `certificates`, one in each entry, with only its name, state and dates, such as `Registered Nurse license, Texas`. A job that requires one gets no estimate until it is named.
+4. Put the kinds of work they want in `jobTitles`. If they ask what would suit them, use their recent titles and close ones. Put where they want to work in `location`.
+5. If a job's `confirm` names a license, ask whether they hold it. After a yes, call again with it in `certificates`. Never assume they hold it.
+6. Give the Estimated Fit as the tool does, such as "7.4 out of 10". It is an estimate from what they shared, not a prediction of who will be hired. Without a number, say why: a license to confirm, or too little about their work.
+7. `checkFirst` is something the posting asks for and their history does not show. They may still have it, so ask.
+
+## Look Again Every Day
+
+When someone asks for new jobs every morning, or this runs on a schedule:
+
+1. Repeat the same search, or the same `find_jobs_that_fit` call, each time. Do not change what they asked for because a day brings little.
+2. Put the `canonicalId` of every job you have already shown them in `excludeJobIds`, up to 500. LAYIQ keeps no list of what someone has seen, so you do. This finds more of what is new to them than a date does, because LAYIQ keeps adding employers.
+3. Give only what is new, best first. If nothing is new, say so in one line.
+4. Before you name a job from an earlier day again, check it with `check_job_posting`.
+5. Never apply, sign up or contact an employer for them.
 
 ## Answer
 

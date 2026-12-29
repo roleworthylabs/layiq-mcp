@@ -1,6 +1,6 @@
 # LAYIQ Jobs: Job Search for AI Assistants
 
-Search open jobs, check whether a posting is still open, find related job titles and check a resume, from inside ChatGPT, Claude, Muse, Grok, Cursor or any assistant that takes a remote MCP server.
+Search open jobs, see which ones fit your work history, check whether a posting is still open, find related job titles and check a resume, from inside ChatGPT, Claude, Muse, Grok, Cursor or any assistant that takes a remote MCP server.
 
 LAYIQ Jobs is a public, read-only [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server hosted at:
 
@@ -23,18 +23,20 @@ This repository contains documentation and client configuration only. LAYIQ Jobs
 - "Find warehouse jobs near Dallas from this week, at least $20 an hour."
 - "Show me any remote jobs that pay over $80,000 a year."
 - "Find producer jobs at video game companies, remote or near Los Angeles."
+- "What job would be good for me? Here is my resume."
 - "Is this job still open? Here is the link."
 - "I'm a data analyst. What other job titles are connected to mine?"
 - "Check my resume for ATS problems, then compare it with this job."
 
 ## Tools
 
-The server has six tools, and all of them are read-only.
+The server has seven tools, and all of them are read-only.
 
 | Tool | Label | What it does |
 | --- | --- | --- |
 | `search_jobs` | Read | Finds open jobs by title or company, place, remote work and pay. |
 | `search_gaming_jobs` | Read | Finds open jobs of any kind at video game companies. |
+| `find_jobs_that_fit` | Read | Compares open jobs with the work history someone shares, and shows the closest with an Estimated Fit. |
 | `get_job_details` | Read | Reads one job posting returned by a search. |
 | `check_job_posting` | Read | Checks whether a posting is still listed by the employer, and what else can be seen about it. |
 | `find_related_job_titles` | Read | Finds other titles for the same work, and jobs connected to it. |
@@ -57,7 +59,8 @@ Returns up to 20 listings with LAYIQ job links and a cursor for the next page.
 | `market` | string | One of `anywhere`, `near_remote`, `near`, `remote`. The default is `near` with a location and `anywhere` without one. |
 | `radiusMiles` | string | One of `"0"`, `"25"`, `"50"`, `"100"`, `"200"`. The default is 50. Not used for a whole state. |
 | `minimumCompensation` | string | Pay preference, such as `"120k"` or `"$20 an hour"`. Pay by the hour, day, week or month counts as a full-time year. Lower or unknown pay can still appear. |
-| `postedWithinDays` | string | One of `"7"`, `"14"`, `"30"`. Only jobs posted in that time. Leave it out for any date. |
+| `postedWithinDays` | string | One of `"1"`, `"3"`, `"7"`, `"14"`, `"30"`. Only jobs posted in that time; `"1"` is today and yesterday. Leave it out for any date. |
+| `excludeJobIds` | array of integers | `canonicalId` of jobs to leave out because the person has already seen them, up to 500. For a search repeated every day. |
 | `cursor` | string | The cursor from the previous page, copied whole, with the same filters. Leave it out for a new search. |
 
 LAYIQ can't limit remote jobs to a place. A `remote` search that names one runs without it, and `notice` says so. Choosing `anywhere` together with a place is rejected. The assistant should ask before changing the boundary you asked for.
@@ -94,6 +97,42 @@ It returns the same outputs as `search_jobs`, and these:
 | --- | --- | --- |
 | `about` | string | Which companies the search covers. |
 | `companiesUrl`, `careersUrl` | strings | LAYIQ's list of those companies, and its guide to careers in games. |
+
+### `find_jobs_that_fit`
+
+Answers "What job would be good for me?". It searches recent jobs for the titles given and compares each posting with the work history. The same match, from a resume file, is on LAYIQ's website as [Job Radar](https://www.layiq.co/tools/resume-job-finder).
+
+| Input | Type | Notes |
+| --- | --- | --- |
+| `workHistory` | list, required | Up to 15 jobs, latest first. Each has a `title` and `duties`, and a `start` and `end` when known. An empty list is an answer too: someone looking for a first job sees open jobs without an estimate. |
+| `jobTitles` | list | One to six titles to look for. Without them, the person's own latest titles are searched. |
+| `location` | string | A city with its state, a US ZIP code, a whole US state, or `Remote`. Remote jobs are included near a place, unless this also says `not remote`. Leave it out for the whole U.S. |
+| `skills`, `education`, `certificates` | lists | Certificates include licenses, with their state. A job that requires one gets no estimate until it is named. |
+| `postedWithinDays`, `excludeJobIds` | string, array of integers | As in `search_jobs`. Without a date, the last 30 days are searched. |
+
+Leave out the name, contact details, health information and ID numbers. LAYIQ does not store the work history. How it is handled is in the [connector privacy notice](https://www.layiq.co/connectors/privacy).
+
+It returns:
+
+| Output | Type | Notes |
+| --- | --- | --- |
+| `headline` | string | How good the list is, in a sentence. |
+| `jobs` | list | Up to eight jobs, the closest first. Each has the fields of a job in a search, without `employmentType` and `sourceOnly`, and the ones below. |
+| `comparedJobs` | integer | How many recent jobs were looked at. |
+| `searchedTitles` | list of strings | The titles that were searched. |
+| `notice` | string, optional | What to confirm or add, and where this looked. |
+| `limits` | string | What the estimate cannot show. |
+| `account` | object | What a free LAYIQ account adds, as `text` and `url`. Not needed to open or apply to these jobs. |
+| `toolUrl` | string | The same match on LAYIQ's website. |
+
+| Job field | Type | Notes |
+| --- | --- | --- |
+| `estimatedFit` | number or null | LAYIQ's Estimated Fit, out of 10. An automatic estimate from what was shared, not a prediction of who will be hired. `null` when a license has to be confirmed, when it is below 4.0, or when too little was said to compare. |
+| `strongMatch` | boolean | `true` from 7.0. |
+| `lowFit` | boolean | `true` when the estimate is below 4.0. The job is there only because of its title. |
+| `confirm` | string or null | A license or certification the job requires and nobody mentioned. Ask whether they hold it, then call again with it in `certificates`. |
+| `whatMatches` | list of strings | Skills and requirements that are in both the posting and the work history. |
+| `checkFirst` | string or null | What the posting asks for and the work history does not show. They may still have it. |
 
 ### `get_job_details`
 
@@ -211,6 +250,7 @@ Every call finishes in one reply. Nothing runs in the background, so there is no
 | The cursor is old, or something in it changed | `That page of results has expired.` | Search again without a cursor. |
 | The job has closed | `That posting is no longer available.` | Search for another job. |
 | The link is not the address of one job posting | `LAYIQ could not use that link.` | Ask for the full address, or for the company and job title. |
+| A work history names no job and no duties | `LAYIQ could not read this work history.` | Give each job with its title and what they did there. |
 | The resume is too short, too long, or has lost its line breaks | A sentence that says which | Send the whole resume, with each heading, job and bullet on its own line. |
 | There are too many calls | `LAYIQ job search is busy. Try again in 12 seconds.` or `in a few seconds`, or the same for another tool. The job checker can say to wait 60 seconds. | Wait as long as the reply says. |
 | LAYIQ cannot answer | `LAYIQ job search is temporarily unavailable.`, or the same for another tool | Try again later. |
@@ -235,8 +275,9 @@ Calls are counted each minute on each server instance, across everyone using it.
 | `find_related_job_titles` | 120 |
 | `check_resume` | 40 |
 | `check_job_posting` | 30, of which 15 by company and title |
+| `find_jobs_that_fit` | 15 |
 
-Posting checks also have a smaller limit for each caller. When four searches or job reads are already running, the next few wait up to 3 seconds for a turn. The other tools do not wait. When a call is refused, the reply says to wait.
+Posting checks and job matches also have a smaller limit for each caller. When four searches or job reads are already running, the next few wait up to 3 seconds for a turn. Posting checks and job matches wait up to 8 seconds. Related titles and resume checks do not wait. When a call is refused, the reply says to wait.
 
 | Size | Limit |
 | --- | --- |
@@ -249,7 +290,7 @@ Posting checks also have a smaller limit for each caller. When four searches or 
 ## What It Does Not Do
 
 - It does not open a LAYIQ profile, saved resume, saved jobs, application history, account email or billing.
-- It does not calculate a personal Fit score or run a Fit Analysis.
+- It does not run a Fit Analysis or show the Fit in your LAYIQ account. `find_jobs_that_fit` estimates from what you share in the chat.
 - It does not save jobs, change a Tracker, submit applications, or monitor jobs in the background.
 - It does not charge a payment method.
 - It does not link your LAYIQ account, and never needs a password, payment details or an API key.
@@ -291,7 +332,9 @@ Step-by-step guide: <https://www.layiq.co/connectors/muse>
 
 ### Grok
 
-Open [Connect Apps](https://grok.com/connectors), scroll to the end of the list and choose **Add a custom connector**. Enter `LAYIQ Jobs` as the name and `https://www.layiq.co/mcp` as the server URL, leave the headers empty, then choose **Add MCP**.
+In Grok Bot, open [LAYIQ Jobs in Grok's plugin marketplace](https://grok.com/marketplace/plugins/layiq/layiq-jobs) and choose **Add to Grok Bot**.
+
+On grok.com, open [Connect Apps](https://grok.com/connectors), scroll to the end of the list and choose **Add a custom connector**. Enter `LAYIQ Jobs` as the name and `https://www.layiq.co/mcp` as the server URL, leave the headers empty, then choose **Add MCP**.
 
 Step-by-step guide: <https://www.layiq.co/connectors/grok>
 
@@ -309,7 +352,7 @@ Merge this entry into `~/.cursor/mcp.json` (all projects) or a project's `.curso
 }
 ```
 
-On December 22, 2026, Cursor's command-line tool connected to this server and listed all six tools. LAYIQ has not yet tested a full chat in Cursor.
+On December 22, 2026, Cursor's command-line tool connected to this server and listed the six tools of that day. LAYIQ has not yet tested a full chat in Cursor.
 
 ### Any Other MCP Client
 
