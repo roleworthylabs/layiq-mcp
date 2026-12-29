@@ -1,4 +1,4 @@
-# Job Search by LAYIQ
+# LAYIQ Jobs
 
 Job search for the U.S., from your chat: find open jobs, check whether a posting is still listed, find related job titles and check your resume's wording. Read-only, with no account or sign-in. It does not apply for you.
 
